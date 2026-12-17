@@ -915,6 +915,13 @@ showInputWarnAlert(FFI ffi) {
       close();
     }
 
+    // Android 13+ blocks the accessibility service of sideloaded apps until the
+    // user taps "Allow restricted settings" in the app info page.
+    final restricted = androidVersion >= 33;
+    openAppInfo() {
+      AndroidPermissionManager.startAction(kActionApplicationDetailsSettings);
+    }
+
     return CustomAlertDialog(
       title: Text(translate("How to get Android input permission?")),
       content: Column(
@@ -923,10 +930,16 @@ showInputWarnAlert(FFI ffi) {
           Text(translate("android_input_permission_tip1")),
           const SizedBox(height: 10),
           Text(translate("android_input_permission_tip2")),
+          if (restricted) ...[
+            const SizedBox(height: 10),
+            Text(translate("android_restricted_settings_tip")),
+          ],
         ],
       ),
       actions: [
         dialogButton("Cancel", onPressed: close, isOutline: true),
+        if (restricted)
+          dialogButton("Open app info", onPressed: openAppInfo, isOutline: true),
         dialogButton("Open System Setting", onPressed: submit),
       ],
       onSubmit: submit,

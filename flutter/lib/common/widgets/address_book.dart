@@ -232,7 +232,7 @@ class _AddressBookState extends State<AddressBook> {
     final TextEditingController textEditingController = TextEditingController();
 
     final isOptFixed = isOptionFixed(kOptionCurrentAbName);
-    return DropdownButton2<String>(
+    final dropdown = DropdownButton2<String>(
       value: gFFI.abModel.currentName.value,
       onChanged: isOptFixed
           ? null
@@ -296,6 +296,137 @@ class _AddressBookState extends State<AddressBook> {
         },
       ),
     );
+    if (!gFFI.abModel.canCreateSharedAb()) {
+      return dropdown;
+    }
+    return Row(
+      children: [
+        Expanded(child: dropdown),
+        Tooltip(
+          message: translate('New address book'),
+          waitDuration: Duration(milliseconds: 300),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(6),
+            onTap: abCreateSharedAb,
+            child: Icon(Icons.add, size: 20).paddingAll(4),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Dialog asking for an address book name. `onSubmit` returns an error
+  /// message, or null when the operation succeeded.
+  void _abNameDialog(
+      {required String title,
+      String initial = '',
+      String? hint,
+      required Future<String?> Function(String name) onSubmit}) {
+    var msg = "";
+    var isInProgress = false;
+    final controller = TextEditingController(text: initial);
+    gFFI.dialogManager.show((setState, close, context) {
+      submit() async {
+        if (isInProgress) return;
+        setState(() {
+          msg = "";
+          isInProgress = true;
+        });
+        final err = await onSubmit(controller.text);
+        if (err == null) {
+          close();
+          return;
+        }
+        setState(() {
+          msg = err;
+          isInProgress = false;
+        });
+      }
+
+      return CustomAlertDialog(
+        title: Text(title),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (hint != null)
+              Text(hint, style: Theme.of(context).textTheme.bodySmall)
+                  .marginOnly(bottom: 8.0),
+            TextField(
+              maxLength: 64,
+              decoration: InputDecoration(
+                labelText: translate('Name'),
+                errorText: msg.isEmpty ? null : msg,
+                errorMaxLines: 3,
+              ),
+              controller: controller,
+              autofocus: true,
+              onSubmitted: (_) => submit(),
+            ).workaroundFreezeLinuxMint(),
+            // NOT use Offstage to wrap LinearProgressIndicator
+            if (isInProgress) const LinearProgressIndicator(),
+          ],
+        ),
+        actions: [
+          dialogButton("Cancel", onPressed: close, isOutline: true),
+          dialogButton("OK", onPressed: submit),
+        ],
+        onSubmit: submit,
+        onCancel: close,
+      );
+    });
+  }
+
+  void abCreateSharedAb() {
+    _abNameDialog(
+      title: translate('New address book'),
+      hint: translate('new_org_ab_tip'),
+      onSubmit: (name) => gFFI.abModel.createSharedAb(name),
+    );
+  }
+
+  void abRenameSharedAb() {
+    final name = gFFI.abModel.currentName.value;
+    _abNameDialog(
+      title: translate('Rename address book'),
+      initial: name,
+      onSubmit: (newName) => gFFI.abModel.renameSharedAb(name, newName),
+    );
+  }
+
+  void abDeleteSharedAb() {
+    final name = gFFI.abModel.currentName.value;
+    var isInProgress = false;
+    gFFI.dialogManager.show((setState, close, context) {
+      submit() async {
+        if (isInProgress) return;
+        setState(() => isInProgress = true);
+        final err = await gFFI.abModel.deleteSharedAb(name);
+        close();
+        if (err != null) {
+          BotToast.showText(contentColor: Colors.red, text: err);
+        }
+      }
+
+      return CustomAlertDialog(
+        title: Text(translate('Delete address book')),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('${translate('delete_org_ab_tip')}\n\n"$name"'),
+            if (isInProgress)
+              const LinearProgressIndicator().marginOnly(top: 8.0),
+          ],
+        ),
+        actions: [
+          dialogButton("Cancel", onPressed: close, isOutline: true),
+          dialogButton("Delete", onPressed: submit),
+        ],
+        onSubmit: submit,
+        onCancel: close,
+      );
+    });
   }
 
   Widget _buildTagHeader() {
@@ -422,7 +553,17 @@ class _AddressBookState extends State<AddressBook> {
 
   void _showMenu(RelativeRect pos) {
     final canWrite = gFFI.abModel.current.canWrite();
+    final canCreateAb = gFFI.abModel.canCreateSharedAb();
+    final ownsCurrentAb =
+        gFFI.abModel.isOwnedSharedAb(gFFI.abModel.currentName.value);
     final items = [
+      if (canCreateAb)
+        getEntry(translate("New address book"), abCreateSharedAb),
+      if (ownsCurrentAb)
+        getEntry(translate("Rename address book"), abRenameSharedAb),
+      if (ownsCurrentAb)
+        getEntry(translate("Delete address book"), abDeleteSharedAb),
+      if (canCreateAb || ownsCurrentAb) MenuEntryDivider<String>(),
       if (canWrite) getEntry(translate("Add ID"), addIdToCurrentAb),
       if (canWrite) getEntry(translate("Add Tag"), abAddTag),
       getEntry(translate("Unselect all tags"), gFFI.abModel.unsetSelectedTags),

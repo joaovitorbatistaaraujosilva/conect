@@ -430,8 +430,13 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   }
 
   Widget buildHelpCards(String updateUrl) {
+    // Not installed yet: offer installation first. Showing the update card here
+    // only downloads another portable copy, which asks for the update again.
+    final needsInstall =
+        isWindows && !bind.isDisableInstallation() && !bind.mainIsInstalled();
     if (updateUrl.isNotEmpty &&
-        !isCardClosed) {
+        !isCardClosed &&
+        !needsInstall) {
       final isToUpdate = (isWindows || isMacOS) && bind.mainIsInstalled();
       String btnText = isToUpdate ? 'Update' : 'Download';
       GestureTapCallback onPressed = () async {

@@ -1434,7 +1434,41 @@ fn get_install_info_with_subkey(subkey: String) -> (String, String, String, Stri
     (subkey, path, start_menu, exe)
 }
 
+/// `copy_raw_cmd` XCOPYs the whole directory of the running exe into the install
+/// directory. Refuse directories that are obviously not an extracted app folder,
+/// e.g. when the exe was launched straight from %TEMP%: that would copy the whole
+/// temp folder into Program Files.
+fn check_copy_source_dir(dir: &std::path::Path) -> ResultType<()> {
+    let norm = |p: &std::path::Path| {
+        PathBuf::from(
+            p.canonicalize()
+                .unwrap_or_else(|_| p.to_path_buf())
+                .to_string_lossy()
+                .to_lowercase(),
+        )
+    };
+    let src = norm(dir);
+    let temp = norm(&std::env::temp_dir());
+    if temp.starts_with(&src) {
+        bail!(
+            "Refusing to install from {:?}: it is the temp directory or one of its parents",
+            dir
+        );
+    }
+    #[cfg(feature = "flutter")]
+    if !dir.join("librustdesk.dll").exists() {
+        bail!(
+            "Refusing to install from {:?}: librustdesk.dll not found there",
+            dir
+        );
+    }
+    Ok(())
+}
+
 pub fn copy_raw_cmd(src_raw: &str, _raw: &str, _path: &str) -> ResultType<String> {
+    if let Some(src_dir) = PathBuf::from(src_raw).parent() {
+        check_copy_source_dir(src_dir)?;
+    }
     let src_filename = PathBuf::from(src_raw)
         .file_name()
         .unwrap_or_default()

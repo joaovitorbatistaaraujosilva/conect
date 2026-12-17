@@ -1088,8 +1088,14 @@ pub fn get_custom_rendezvous_server(custom: String) -> String {
     "".to_owned()
 }
 
-pub fn get_api_server(api: String, custom: String) -> String {
-    return "http://rs-ny.erossistemas.com.br:21114".to_owned();
+/// API server used by every Suporte Eros client (login, address books, updates, sync).
+/// Served by Nginx (TLS) on 443 and proxied to the rustdesk-api on 127.0.0.1:21114.
+/// Clients <= 1.5.3 still use "http://rs-ny.erossistemas.com.br:21114": keep that port
+/// reachable until they are all updated.
+pub const EROS_API_SERVER: &str = "https://rs-ny.erossistemas.com.br";
+
+pub fn get_api_server(_api: String, _custom: String) -> String {
+    EROS_API_SERVER.to_owned()
 }
 
 fn get_api_server_(api: String, custom: String) -> String {
@@ -1111,7 +1117,7 @@ fn get_api_server_(api: String, custom: String) -> String {
             return format!("http://{}", s);
         }
     }
-    "http://rs-ny.erossistemas.com.br:21114".to_owned()
+    EROS_API_SERVER.to_owned()
 }
 
 #[inline]

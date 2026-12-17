@@ -131,6 +131,7 @@ fn check_update(manually: bool) -> ResultType<()> {
     let update_url = crate::common::SOFTWARE_UPDATE_URL.lock().unwrap().clone();
     if update_url.is_empty() {
         log::debug!("No update available.");
+    } else {
         let download_url = if update_url.to_lowercase().ends_with(".exe") || update_url.contains("/upload/") {
             update_url.clone()
         } else {

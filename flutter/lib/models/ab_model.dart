@@ -371,6 +371,126 @@ class AbModel {
 
 // #endregion
 
+// #region organization address books (shared catalogs)
+  /// Shared address books can be created from the client only when the server
+  /// supports personal/shared address books (non-legacy mode).
+  bool canCreateSharedAb() {
+    return gFFI.userModel.isLogin && !legacyMode.value && listInitialized;
+  }
+
+  /// Only the owner of a shared address book can rename or delete it.
+  bool isOwnedSharedAb(String name) {
+    final ab = addressbooks[name];
+    if (ab == null || ab.isPersonal()) return false;
+    final profile = ab.sharedProfile();
+    return profile != null &&
+        profile.owner == gFFI.userModel.userName.value &&
+        ab.fullControl();
+  }
+
+  String? _validateAbName(String name, {String? except}) {
+    if (name.isEmpty) return translate('Name cannot be empty');
+    if (name.length > 64) return translate('Name is too long');
+    final exists = addressbooks.keys.any((e) =>
+        e != except &&
+        (e.toLowerCase() == name.toLowerCase() ||
+            translatedName(e).toLowerCase() == name.toLowerCase()));
+    if (exists) return translate('An address book with this name already exists');
+    return null;
+  }
+
+  Future<void> _reloadListAndSelect(String name) async {
+    // pullAb() returns immediately if another pull is running; wait for it so
+    // the list really reflects the change we just made on the server.
+    for (var i = 0; _pulling && i < 100; i++) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    await pullAb(force: ForcePullAb.listAndCurrent, quiet: true);
+    if (addressbooks.containsKey(name)) {
+      await setCurrentName(name);
+      if (!isOptionFixed(kOptionCurrentAbName)) {
+        bind.setLocalFlutterOption(k: kOptionCurrentAbName, v: name);
+      }
+    }
+  }
+
+  /// Creates an address book owned by the current user. The server shares it
+  /// automatically (read/write) with every member of the user's organization.
+  /// Returns null on success, otherwise an error message.
+  Future<String?> createSharedAb(String name) async {
+    name = name.trim();
+    final invalid = _validateAbName(name);
+    if (invalid != null) return invalid;
+    try {
+      final api = "${await bind.mainGetApiServer()}/api/ab/shared/add";
+      var headers = getHttpHeaders();
+      headers['Content-Type'] = "application/json";
+      final resp = await http.post(Uri.parse(api),
+          headers: headers, body: jsonEncode({'name': name}));
+      final json = _jsonDecodeRespMap(decode_http_response(resp), resp.statusCode);
+      if (json.containsKey('error')) return json['error'].toString();
+      if (resp.statusCode != 200) return 'HTTP ${resp.statusCode}';
+      await _reloadListAndSelect((json['name'] ?? name).toString());
+      return null;
+    } catch (err) {
+      debugPrint('createSharedAb err: ${err.toString()}');
+      return err.toString();
+    }
+  }
+
+  Future<String?> renameSharedAb(String oldName, String newName) async {
+    newName = newName.trim();
+    if (newName == oldName) return null;
+    final ab = addressbooks[oldName];
+    final profile = ab?.sharedProfile();
+    if (ab == null || profile == null || !isOwnedSharedAb(oldName)) {
+      return translate('No permission');
+    }
+    final invalid = _validateAbName(newName, except: oldName);
+    if (invalid != null) return invalid;
+    try {
+      final api =
+          "${await bind.mainGetApiServer()}/api/ab/shared/update/profile";
+      var headers = getHttpHeaders();
+      headers['Content-Type'] = "application/json";
+      final resp = await http.put(Uri.parse(api),
+          headers: headers,
+          body: jsonEncode({'guid': profile.guid, 'name': newName}));
+      final errMsg = _jsonDecodeActionResp(resp);
+      if (errMsg.isNotEmpty) return errMsg;
+      await _reloadListAndSelect(newName);
+      return null;
+    } catch (err) {
+      debugPrint('renameSharedAb err: ${err.toString()}');
+      return err.toString();
+    }
+  }
+
+  /// Deletes an owned shared address book with all its peers and tags.
+  Future<String?> deleteSharedAb(String name) async {
+    final ab = addressbooks[name];
+    final profile = ab?.sharedProfile();
+    if (ab == null || profile == null || !isOwnedSharedAb(name)) {
+      return translate('No permission');
+    }
+    try {
+      final api = "${await bind.mainGetApiServer()}/api/ab/shared";
+      var headers = getHttpHeaders();
+      headers['Content-Type'] = "application/json";
+      final resp = await http.delete(Uri.parse(api),
+          headers: headers, body: jsonEncode([profile.guid]));
+      final errMsg = _jsonDecodeActionResp(resp);
+      if (errMsg.isNotEmpty) return errMsg;
+      await _reloadListAndSelect(_personalAddressBookName);
+      return null;
+    } catch (err) {
+      debugPrint('deleteSharedAb err: ${err.toString()}');
+      return err.toString();
+    }
+  }
+
+// #endregion
+
 // #region peer
   Future<String?> addIdToCurrent(String id, String alias, String password,
       List<dynamic> tags, String note) async {

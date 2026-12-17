@@ -82,7 +82,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Audio Capture", "Audio capture"),
         ("Open System Setting", "Open system setting"),
         ("android_input_permission_tip1", "In order for a remote device to control your Android device via mouse or touch, you need to allow RustDesk to use the \"Accessibility\" service."),
-        ("android_input_permission_tip2", "Please go to the next system settings page, find and enter [Installed Services], turn on [RustDesk Input] service."),
+        ("android_input_permission_tip2", "Please go to the next system settings page, find and enter [Installed apps] (or [Installed Services]), turn on [Suporte Eros Input] service."),
         ("android_new_connection_tip", "New control request has been received, which wants to control your current device."),
         ("android_service_will_start_tip", "Turning on \"Screen Capture\" will automatically start the service, allowing other devices to request a connection to your device."),
         ("android_stop_service_tip", "Closing the service will automatically close all established connections."),
@@ -279,5 +279,8 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("wayland-soft-keyboard-input-label", "Soft keyboard input"),
         ("wayland-keyboard-input-reset-choice-tip", "Reset keyboard input choice"),
         ("remember-wayland-keyboard-choice-tip", "Don't ask again for this remote computer"),
+        ("new_org_ab_tip", "The address book will be shared automatically with every user of your organization, who will be able to view and save IDs in it."),
+        ("delete_org_ab_tip", "Deleting this address book removes every ID and tag saved in it for all users of the organization. This cannot be undone."),
+        ("android_restricted_settings_tip", "If the service is greyed out or says \"Restricted setting\": tap [Open app info], then the ⋮ menu (top right) and [Allow restricted settings]. Then come back and turn the service on."),
     ].iter().cloned().collect();
 }

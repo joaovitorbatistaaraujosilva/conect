@@ -98,6 +98,30 @@ fn setup(
     Some(dir.join(&reader.exe))
 }
 
+/// Directory used to extract the app when running with `--update`.
+///
+/// The default `%LOCALAPPDATA%\rustdesk` may be in use by a running portable copy:
+/// its locked files (e.g. librustdesk.dll) can't be overwritten, so the update would
+/// install the old binaries. The update process copies this whole directory into the
+/// installation folder, so it must only contain the extracted app.
+fn update_extract_dir() -> Option<PathBuf> {
+    let base = dirs::data_local_dir()?;
+    let prefix = format!("{}-update-", APP_PREFIX);
+    // Best effort cleanup of directories left by previous updates.
+    if let Ok(entries) = std::fs::read_dir(&base) {
+        for entry in entries.flatten() {
+            if entry.file_name().to_string_lossy().starts_with(&prefix) {
+                std::fs::remove_dir_all(entry.path()).ok();
+            }
+        }
+    }
+    let ts = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis())
+        .unwrap_or_default();
+    Some(base.join(format!("{}{}-{}", prefix, std::process::id(), ts)))
+}
+
 fn use_null_stdio() -> bool {
     #[cfg(windows)]
     {
@@ -194,10 +218,16 @@ fn main() {
 
     let mut ui = false;
     let reader = BinaryReader::default();
+    let is_update = args.iter().any(|a| a == "--update");
+    let dir = if is_update { update_extract_dir() } else { None };
+    if is_update && dir.is_none() {
+        eprintln!("not found data local dir");
+        return;
+    }
     if let Some(exe) = setup(
         reader,
-        None,
-        click_setup || args.contains(&"--silent-install".to_owned()),
+        dir,
+        is_update || click_setup || args.contains(&"--silent-install".to_owned()),
         &args,
         &mut ui,
     ) {

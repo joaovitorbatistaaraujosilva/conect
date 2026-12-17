@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como instalar o Suporte Eros no Android</title>
+<style>
+  :root {
+    --bg: #f5f7fa; --card: #ffffff; --text: #1c2430; --muted: #5b6676;
+    --accent: #0b6bcb; --accent-soft: #e6f0fb; --warn: #9a5b00; --warn-soft: #fff4e0;
+    --ok: #0f7b4b; --ok-soft: #e5f5ed; --line: #dfe4ea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #11151b; --card: #1a2029; --text: #e7ebf0; --muted: #9aa5b4;
+      --accent: #5aa7f0; --accent-soft: #1c2b3d; --warn: #f0b45a; --warn-soft: #2e2416;
+      --ok: #4cc88f; --ok-soft: #16291f; --line: #2a323d;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
+  header h1 { font-size: 1.5rem; line-height: 1.25; margin: 8px 0 6px; }
+  header p { color: var(--muted); margin: 0 0 20px; }
+  .step {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px 16px 14px; margin: 0 0 14px;
+  }
+  .step h2 {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 1.08rem; margin: 0 0 8px;
+  }
+  .num {
+    flex: none; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-size: .95rem;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  ol, ul { margin: 6px 0 4px; padding-left: 22px; }
+  li { margin: 4px 0; }
+  b.ui {
+    font-weight: 600; background: var(--accent-soft); color: var(--accent);
+    padding: 0 6px; border-radius: 6px; white-space: nowrap;
+  }
+  .note, .warn, .ok { border-radius: 10px; padding: 10px 12px; margin: 10px 0 2px; font-size: .95rem; }
+  .note { background: var(--accent-soft); }
+  .warn { background: var(--warn-soft); }
+  .warn strong { color: var(--warn); }
+  .ok { background: var(--ok-soft); }
+  .ok strong { color: var(--ok); }
+  .quote {
+    border-left: 3px solid var(--line); padding: 2px 0 2px 10px; margin: 8px 0;
+    color: var(--muted); font-style: italic;
+  }
+  footer { color: var(--muted); font-size: .9rem; text-align: center; margin-top: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Como instalar o Suporte Eros no Android</h1>
+    <p>Leva uns 5 minutos. Siga os passos na ordem. Se travar em algum ponto, fale com o nosso suporte.</p>
+  </header>
+
+  <section class="step">
+    <h2><span class="num">1</span>Baixe o aplicativo</h2>
+    <p>Abra o link enviado pelo suporte e baixe o arquivo <b>SuporteEros…apk</b>. Quando terminar, toque nele para abrir.</p>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">2</span>Permita a instalação</h2>
+    <p>Na primeira vez, o Android pode avisar que não permite instalar apps desta fonte:</p>
+    <ol>
+      <li>Toque em <b class="ui">Configurações</b> na mensagem.</li>
+      <li>Ative <b class="ui">Permitir desta fonte</b>.</li>
+      <li>Volte e toque em <b class="ui">Instalar</b>.</li>
+    </ol>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">3</span>Se aparecer “O app foi bloqueado”</h2>
+    <p>O Google Play Protect pode mostrar a mensagem:</p>
+    <p class="quote">“O app foi bloqueado para proteger seu dispositivo”</p>
+    <p>Isso acontece com qualquer app de acesso remoto instalado fora da Play Store, porque ele pede permissão para controlar a tela. Para instalar:</p>
+    <ol>
+      <li>Toque em <b class="ui">Entendi</b>.</li>
+      <li>Abra a <b>Play Store</b> e toque na sua <b>foto</b> (canto superior direito).</li>
+      <li>Toque em <b class="ui">Play Protect</b> e depois na <b>engrenagem ⚙️</b>.</li>
+      <li>Desative <b class="ui">Verificar apps com o Play Protect</b>.</li>
+      <li>Volte ao arquivo baixado e instale de novo.</li>
+    </ol>
+    <div class="warn"><strong>Importante:</strong> depois de instalar, volte na Play Store e <b>ative novamente</b> o Play Protect.</div>
+    <div class="note">Se a mensagem tiver a opção <b>Mais detalhes</b> → <b>Instalar mesmo assim</b>, pode usar ela, sem precisar desativar o Play Protect.</div>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">4</span>Abra o Suporte Eros e libere a tela</h2>
+    <ol>
+      <li>Abra o app <b>Suporte Eros</b>.</li>
+      <li>Se pedir, permita as <b>notificações</b>.</li>
+      <li>Toque em <b class="ui">Iniciar serviço</b> e, quando o Android perguntar sobre gravar ou transmitir a tela, toque em <b class="ui">Iniciar agora</b>.</li>
+    </ol>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">5</span>Libere o controle (acessibilidade)</h2>
+    <p>Sem isso o técnico só vê a tela, mas não consegue tocar nela.</p>
+    <ol>
+      <li>No app, ative <b class="ui">Controle de Entrada</b>. Ele abre as configurações de <b>Acessibilidade</b>.</li>
+      <li>Entre em <b class="ui">Apps instalados</b> (em alguns celulares: <b>Serviços instalados</b> ou <b>Apps baixados</b>).</li>
+      <li>Toque em <b class="ui">Suporte Eros Input</b> e ative.</li>
+    </ol>
+
+    <div class="warn">
+      <strong>A opção está cinza ou diz “Configuração restrita”?</strong> É uma proteção do Android 13 ou mais novo. Faça assim:
+      <ol>
+        <li>Abra <b>Configurações → Apps → Suporte Eros</b> (ou toque em <b>Abrir informações do app</b> dentro do Suporte Eros).</li>
+        <li>Toque nos <b>três pontinhos ⋮</b> no canto superior direito.</li>
+        <li>Toque em <b class="ui">Permitir configurações restritas</b> e confirme com sua senha ou digital.</li>
+        <li>Volte à Acessibilidade e ative o <b>Suporte Eros Input</b>.</li>
+      </ol>
+      Os três pontinhos só aparecem depois que você tenta ativar a acessibilidade uma vez.
+    </div>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">6</span>Evite que o Android feche o app (recomendado)</h2>
+    <ol>
+      <li><b>Configurações → Apps → Suporte Eros → Bateria</b>.</li>
+      <li>Escolha <b class="ui">Sem restrições</b> (ou <b>Não otimizar</b>).</li>
+    </ol>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">7</span>Pronto!</h2>
+    <div class="ok"><strong>Tudo certo.</strong> Informe ao técnico o <b>ID</b> e a <b>senha</b> que aparecem na tela inicial do Suporte Eros.</div>
+  </section>
+
+  <footer>Eros Sistemas · Suporte Eros para Android</footer>
+</main>
+</body>
+</html>

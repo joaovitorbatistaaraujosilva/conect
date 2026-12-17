@@ -1,0 +1,18 @@
+*Como instalar o Suporte Eros no Android*
+
+*1.* Baixe e abra o arquivo SuporteEros.apk. Se o Android pedir, toque em *Configurações* e ative *Permitir desta fonte*.
+
+*2.* Se aparecer *"O app foi bloqueado para proteger seu dispositivo"*:
+   • Toque em *Entendi*
+   • Abra a *Play Store* > toque na sua *foto* > *Play Protect* > *engrenagem ⚙️*
+   • Desative *Verificar apps com o Play Protect*
+   • Instale o app de novo
+   • Depois, *ative o Play Protect de novo*
+
+*3.* Abra o Suporte Eros > *Iniciar serviço* > *Iniciar agora*.
+
+*4.* Para o técnico conseguir controlar o celular:
+   • No app, ative *Controle de Entrada* (ou vá em *Configurações* > *Acessibilidade*) > *Apps instalados* > *Suporte Eros Input* > ativar
+   • Se estiver *cinza* ou disser *"Configuração restrita"*: *Configurações* > *Apps* > *Suporte Eros* > *três pontinhos ⋮* > *Permitir configurações restritas*. Depois volte e ative.
+
+*5.* Envie para o técnico o *ID* e a *senha* que aparecem no app.
